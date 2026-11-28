@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cooldk/kunavo-mcp",
+  "title": "Kunavo",
+  "description": "List Kunavo's AI models with live prices, generate images, video and music, and read usage.",
+  "version": "0.1.0",
+  "websiteUrl": "https://kunavo.com",
+  "repository": {
+    "url": "https://github.com/cooldk/kunavo-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "kunavo-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "KUNAVO_API_KEY",
+          "description": "Your Kunavo API key (it starts with sk-kn-), from https://kunavo.com/app/keys",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "KUNAVO_BASE_URL",
+          "description": "The API's base URL. Leave unset to use https://api.kunavo.com/v1",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

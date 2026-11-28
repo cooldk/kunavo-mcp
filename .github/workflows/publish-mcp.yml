@@ -1,0 +1,64 @@
+# Publishes server.json to the official MCP registry
+# (registry.modelcontextprotocol.io) under io.github.cooldk/kunavo-mcp.
+#
+# The npm package is published by hand first (npm publish in this folder):
+# the registry reads `mcpName` from the published package and refuses a
+# server.json whose version is not on npm. This workflow only signs in with
+# the repository's OIDC identity, which is what proves the io.github.cooldk/
+# namespace, and publishes. No secret is stored.
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      # Pinned on purpose; move it deliberately, never to releases/latest.
+      MCP_PUBLISHER_VERSION: v1.8.21
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: The version in server.json is on npm
+        run: |
+          set -euo pipefail
+          version="$(jq -r '.version' server.json)"
+          name="$(jq -r '.packages[0].identifier' server.json)"
+          test "$(jq -r '.packages[0].version' server.json)" = "$version"
+          test "$(jq -r '.version' package.json)" = "$version"
+          npm view "${name}@${version}" mcpName | grep -qx "$(jq -r '.name' server.json)"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server to MCP Registry
+        run: ./mcp-publisher publish
