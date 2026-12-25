@@ -12,6 +12,18 @@ the result, and read what its API key has spent.
 - Transports: stdio, and Streamable HTTP
 - Needs: Node.js 20.3 or newer, and a Kunavo API key from <https://kunavo.com/app/keys>
 
+## A separate price-only reader
+
+For public rates alone, Kunavo maintains [Kunavo Prices MCP](https://github.com/cooldk/kunavo-prices-mcp/releases/tag/v0.1.1).
+That separate stdio program has two tools, takes no key, reads just the public price feed
+and cannot call generation or view accounts. Use it on its own for public lookups.
+This full package has no switch that disables every paid tool. Its local image tools can
+read files selected by the caller and send them to the API. A prompt or a spending limit
+does not isolate those permissions.
+
+See [reproducing the npm 0.1.0 archive](verification/README.md) for the public source
+snapshot, build instructions and byte comparison.
+
 ## Set it up
 
 The server is started by your MCP client. It reads the key from the
