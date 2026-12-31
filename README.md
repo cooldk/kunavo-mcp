@@ -14,6 +14,8 @@ the result, and read what its API key has spent.
 
 ## A separate price-only reader
 
+**Using DeepChat?** [Compare two model prices without a Kunavo key](examples/deepchat/). The guide includes a tested JSON entry and explains why the first page lists only eight results. [简体中文](examples/deepchat/README.zh-CN.md)
+
 For public rates alone, Kunavo maintains [Kunavo Prices MCP](https://github.com/cooldk/kunavo-prices-mcp/releases/tag/v0.1.1).
 That separate stdio program has two tools, takes no key, reads just the public price feed
 and cannot call generation or view accounts. Use it on its own for public lookups.

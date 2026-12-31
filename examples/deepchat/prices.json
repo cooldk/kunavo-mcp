@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "kunavo-prices": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--ignore-scripts",
+        "https://codeload.github.com/cooldk/kunavo-prices-mcp/tar.gz/dc1e10307949e276fc8717fd13ab566ed838f4ff"
+      ]
+    }
+  }
+}
